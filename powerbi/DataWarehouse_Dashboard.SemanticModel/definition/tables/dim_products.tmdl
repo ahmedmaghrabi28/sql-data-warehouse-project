@@ -1,0 +1,117 @@
+table dim_products
+	lineageTag: cf14cf5f-c144-5e6a-b1f4-276977a57fe3
+
+	column product_key
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: ec907573-e321-57c3-8519-237ef7fec4a2
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b1478a84-394f-5f39-9ef2-e1ea9a19aac3
+		summarizeBy: sum
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_number
+		dataType: string
+		lineageTag: f3d15db4-d582-54f5-8772-0adce9d234c6
+		summarizeBy: none
+		sourceColumn: product_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 52ffedaa-7202-5272-b9b5-193505e1e62f
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: string
+		lineageTag: 5e9f8b19-ce3b-5dba-b709-cbf4eeccbdd6
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: f8768a00-2cd1-589f-9b9e-2782f3feb1f5
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: ea69641d-06c4-50eb-a560-2f1dcfab1cda
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column maintenance
+		dataType: string
+		lineageTag: ce86a1a7-0bb5-55bf-960e-761769b6b9b1
+		summarizeBy: none
+		sourceColumn: maintenance
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2ad48fd3-9c3e-5c16-8b74-e2bbcb37c54d
+		summarizeBy: sum
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_line
+		dataType: string
+		lineageTag: 02d750f6-9ee4-5428-addb-80a189bea64e
+		summarizeBy: none
+		sourceColumn: product_line
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 405e9ebb-35f6-5c06-9596-c973ab248161
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: f700b4eb-b2fc-4dc7-9c58-a1cc060f967a
+			defaultHierarchy: LocalDateTable_fb8fe201-c837-496f-a46a-ce232f22b4ee.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("AHMED\SQLEXPRESS", "DataWarehouse"),
+				    gold_dim_products = Source{[Schema="gold",Item="dim_products"]}[Data],
+				    Typed = Table.TransformColumnTypes(gold_dim_products, {{"product_key", Int64.Type}, {"product_id", Int64.Type}, {"cost", Int64.Type}, {"start_date", type date}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

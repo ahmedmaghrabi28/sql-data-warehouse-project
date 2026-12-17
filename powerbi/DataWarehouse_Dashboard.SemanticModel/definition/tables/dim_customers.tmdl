@@ -1,0 +1,126 @@
+table dim_customers
+	lineageTag: 889f3dc0-85d2-5a5a-bee1-20f585035166
+
+	column customer_key
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 8cab818d-e6fc-5e27-8273-0318ff997108
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f3268e7d-1afb-583e-8618-99fe6c10e856
+		summarizeBy: sum
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_number
+		dataType: string
+		lineageTag: c1e99dbe-80e4-54e9-a1d5-a694aa56f35a
+		summarizeBy: none
+		sourceColumn: customer_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_name
+		dataType: string
+		lineageTag: dadba414-00a0-5256-a21c-cc79d51b3728
+		summarizeBy: none
+		sourceColumn: first_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_name
+		dataType: string
+		lineageTag: 77b69e9f-04d6-54ca-b62b-821d1df28fcc
+		summarizeBy: none
+		sourceColumn: last_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 9e0d43ac-fcd7-51e4-8883-66b31caa9482
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 2aca034f-95e7-5a41-846a-4bd83037ec1c
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column marital_status
+		dataType: string
+		lineageTag: 65e9f846-3fef-5a65-ba70-4f25d92d939b
+		summarizeBy: none
+		sourceColumn: marital_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 4df8340a-0ab2-5b6d-9619-c867845479e4
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column birthdate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 760daa07-7fe2-5cc8-8473-f4384578b6bd
+		summarizeBy: none
+		sourceColumn: birthdate
+
+		variation Variation
+			isDefault
+			relationship: d572aeff-180e-4c15-be54-a42552295417
+			defaultHierarchy: LocalDateTable_aeb503d1-c437-4ca5-ba99-0f813280f9e3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column create_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 06767a96-3c4d-52cf-9e5d-2e27de82c007
+		summarizeBy: none
+		sourceColumn: create_date
+
+		variation Variation
+			isDefault
+			relationship: 1baeebc3-5d28-4155-9f55-0a3560f3d9ff
+			defaultHierarchy: LocalDateTable_25eed69e-598a-4789-b1ab-b22819564621.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("AHMED\SQLEXPRESS", "DataWarehouse"),
+				    gold_dim_customers = Source{[Schema="gold",Item="dim_customers"]}[Data],
+				    AddedName = Table.AddColumn(gold_dim_customers, "customer_name", each Text.Trim(Text.Combine(List.Select({[first_name], [last_name]}, each _ <> null), " ")), type text),
+				    Typed = Table.TransformColumnTypes(AddedName, {{"customer_key", Int64.Type}, {"customer_id", Int64.Type}, {"birthdate", type date}, {"create_date", type date}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

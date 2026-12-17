@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "reset_exec"
+    },
+    {
+      "name": "reset_prod"
+    },
+    {
+      "name": "reset_cust"
+    },
+    {
+      "name": "reset_regional"
+    },
+    {
+      "name": "reset_insights"
+    }
+  ]
+}

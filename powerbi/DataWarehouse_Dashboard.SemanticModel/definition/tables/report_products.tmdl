@@ -1,0 +1,173 @@
+table report_products
+	lineageTag: cfcdb5ca-4ccd-50b0-a0e4-c6f0c40460fb
+
+	column product_key
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: ec907573-e321-57c3-8519-237ef7fec4a2
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 52ffedaa-7202-5272-b9b5-193505e1e62f
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_number
+		dataType: string
+		lineageTag: f3d15db4-d582-54f5-8772-0adce9d234c6
+		summarizeBy: none
+		sourceColumn: product_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: f8768a00-2cd1-589f-9b9e-2782f3feb1f5
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: ea69641d-06c4-50eb-a560-2f1dcfab1cda
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2ad48fd3-9c3e-5c16-8b74-e2bbcb37c54d
+		summarizeBy: sum
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_sales
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 5eaab5fa-840e-59a9-ac9f-b453b50324d2
+		summarizeBy: sum
+		sourceColumn: total_sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_segment
+		dataType: string
+		lineageTag: a66a0fe5-8485-536f-941b-267230b88600
+		summarizeBy: none
+		sourceColumn: product_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4eb3caac-df25-5bd0-8df2-117b0968dc50
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		variation Variation
+			isDefault
+			relationship: 172416b1-4012-4a8c-8309-ebccb00fc302
+			defaultHierarchy: LocalDateTable_016034d2-e70d-4cac-a74d-86a631bcf788.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lifespan
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fa61eab-47ed-5cc0-bd2b-a66d8c2cec7d
+		summarizeBy: sum
+		sourceColumn: lifespan
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency
+		dataType: int64
+		formatString: 0
+		lineageTag: daad0d58-6182-5741-80a8-519b966ce185
+		summarizeBy: sum
+		sourceColumn: recency
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: f5dfa918-23dc-5a2e-b3a7-bc616757392e
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 23ff9e08-e8a4-5c54-98a9-030c6d560d3e
+		summarizeBy: sum
+		sourceColumn: total_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_customers
+		dataType: int64
+		formatString: #,0
+		lineageTag: cad47e6e-5e83-503f-8e52-0d87180ed315
+		summarizeBy: sum
+		sourceColumn: total_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_selling_price
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 858d38e2-459f-5269-826f-868667582f0a
+		summarizeBy: sum
+		sourceColumn: avg_selling_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_order_revenue
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f980b93c-86e8-5c4c-b2c6-e67458ca0548
+		summarizeBy: sum
+		sourceColumn: avg_order_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_monthly_revenue
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0dda6541-573e-5550-bc82-66bc5165ea9b
+		summarizeBy: sum
+		sourceColumn: avg_monthly_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition report_products = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("AHMED\SQLEXPRESS", "DataWarehouse"),
+				    gold_report_products = Source{[Schema="gold",Item="report_products"]}[Data],
+				    Typed = Table.TransformColumnTypes(gold_report_products, {{"product_key", Int64.Type}, {"last_order_date", type date}, {"cost", Int64.Type}, {"total_sales", Int64.Type}, {"lifespan", Int64.Type}, {"recency", Int64.Type}, {"total_orders", Int64.Type}, {"total_quantity", Int64.Type}, {"total_customers", Int64.Type}, {"avg_selling_price", type number}, {"avg_order_revenue", Int64.Type}, {"avg_monthly_revenue", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

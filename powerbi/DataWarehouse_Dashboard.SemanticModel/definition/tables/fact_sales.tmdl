@@ -1,0 +1,113 @@
+table fact_sales
+	lineageTag: 4276ccdb-c243-5a66-a8f0-ba6c0f3c1868
+
+	column order_number
+		dataType: string
+		lineageTag: c1b7646d-d614-5283-9cba-3b4f30f27e5d
+		summarizeBy: none
+		sourceColumn: order_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ec907573-e321-57c3-8519-237ef7fec4a2
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cab818d-e6fc-5e27-8273-0318ff997108
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: e7546537-7d35-59d7-b429-15723ff7aea0
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 3b59acf0-4ef5-544e-9669-20b21c3db974
+		summarizeBy: none
+		sourceColumn: shipping_date
+
+		variation Variation
+			isDefault
+			relationship: beac39c7-938b-41ea-bdff-25410a495db1
+			defaultHierarchy: LocalDateTable_7aac59a2-bad1-4cdb-bcb1-e4d5e6400086.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column due_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b04242de-c41a-5fc2-824a-55cc35bf6fd7
+		summarizeBy: none
+		sourceColumn: due_date
+
+		variation Variation
+			isDefault
+			relationship: 748b8fd1-b955-42dc-8d88-09708086225e
+			defaultHierarchy: LocalDateTable_d8e4dd6f-e8b3-4959-8560-2698c6ebc5ed.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column sales_amount
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: eb7c878f-a8b7-5433-8b75-7503ab892487
+		summarizeBy: sum
+		sourceColumn: sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: c22a0678-da70-54da-9f65-b2cadb1b2818
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0884b58c-b41c-5001-bd1c-db8b870371e0
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("AHMED\SQLEXPRESS", "DataWarehouse"),
+				    gold_fact_sales = Source{[Schema="gold",Item="fact_sales"]}[Data],
+				    Typed = Table.TransformColumnTypes(gold_fact_sales, {{"order_date", type date}, {"shipping_date", type date}, {"due_date", type date}, {"sales_amount", Int64.Type}, {"quantity", Int64.Type}, {"price", Int64.Type}, {"product_key", Int64.Type}, {"customer_key", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

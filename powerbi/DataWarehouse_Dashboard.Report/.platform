@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "DataWarehouse_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8061c88a-4b7b-464e-b1ef-4d30d5f9f789"
+  }
+}

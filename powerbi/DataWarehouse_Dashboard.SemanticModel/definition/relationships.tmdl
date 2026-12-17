@@ -1,0 +1,57 @@
+relationship 085450af-35c5-5fc8-a93b-2be031a5cf4f
+	fromColumn: fact_sales.order_date
+	toColumn: dim_date.Date
+
+relationship 29b6db4d-565a-58fc-9326-d6883baaa6f5
+	fromColumn: fact_sales.product_key
+	toColumn: dim_products.product_key
+
+relationship c9bdcebc-593f-5771-a453-ec635b5c6c86
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customers.customer_key
+
+relationship 9af167ea-60d9-5595-b750-9e75ddc3bec6
+	crossFilteringBehavior: bothDirections
+	fromColumn: report_customers.customer_key
+	toColumn: dim_customers.customer_key
+
+relationship 32ccb5cf-9880-5bdb-8bab-0f64ad6965b7
+	crossFilteringBehavior: bothDirections
+	fromColumn: report_products.product_key
+	toColumn: dim_products.product_key
+
+relationship beac39c7-938b-41ea-bdff-25410a495db1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_sales.shipping_date
+	toColumn: LocalDateTable_7aac59a2-bad1-4cdb-bcb1-e4d5e6400086.Date
+
+relationship 748b8fd1-b955-42dc-8d88-09708086225e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_sales.due_date
+	toColumn: LocalDateTable_d8e4dd6f-e8b3-4959-8560-2698c6ebc5ed.Date
+
+relationship d572aeff-180e-4c15-be54-a42552295417
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_customers.birthdate
+	toColumn: LocalDateTable_aeb503d1-c437-4ca5-ba99-0f813280f9e3.Date
+
+relationship 1baeebc3-5d28-4155-9f55-0a3560f3d9ff
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_customers.create_date
+	toColumn: LocalDateTable_25eed69e-598a-4789-b1ab-b22819564621.Date
+
+relationship f700b4eb-b2fc-4dc7-9c58-a1cc060f967a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_products.start_date
+	toColumn: LocalDateTable_fb8fe201-c837-496f-a46a-ce232f22b4ee.Date
+
+relationship 2b135961-dd13-416e-90dc-769d1824554b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: report_customers.last_order_date
+	toColumn: LocalDateTable_c8fb1e94-a0e2-4086-b8f6-3db060b763f3.Date
+
+relationship 172416b1-4012-4a8c-8309-ebccb00fc302
+	joinOnDateBehavior: datePartOnly
+	fromColumn: report_products.last_order_date
+	toColumn: LocalDateTable_016034d2-e70d-4cac-a74d-86a631bcf788.Date
+

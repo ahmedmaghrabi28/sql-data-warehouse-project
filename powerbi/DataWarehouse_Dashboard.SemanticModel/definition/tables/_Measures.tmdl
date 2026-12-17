@@ -1,0 +1,353 @@
+table _Measures
+	lineageTag: 34888edf-aedf-5895-95ab-987155252f1c
+
+	measure 'Total Sales' = SUM(fact_sales[sales_amount])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01 Core Financials
+		lineageTag: a0d179c3-925b-5151-a09f-0152d22e68b7
+
+	measure 'Total Cost' = SUMX(fact_sales, fact_sales[quantity] * COALESCE(RELATED(dim_products[cost]), 0))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01 Core Financials
+		lineageTag: 94914dec-ab5c-5363-9609-95e6ed9790f1
+
+	measure 'Gross Profit' = [Total Sales] - [Total Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 01 Core Financials
+		lineageTag: 5e276603-9922-596d-9cac-6185116e806b
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 01 Core Financials
+		lineageTag: 05773c46-7cde-5c1d-a496-5dad3f1f7774
+
+	measure 'Cost Ratio %' = DIVIDE([Total Cost], [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 01 Core Financials
+		lineageTag: 5c12281b-e6e4-55d9-a934-a5245b043d0a
+
+	measure 'Total Quantity' = SUM(fact_sales[quantity])
+		formatString: #,0
+		displayFolder: 01 Core Financials
+		lineageTag: 64cae6b9-fd7a-513c-9c04-f3b0254fc00a
+
+	measure 'Avg Selling Price' = DIVIDE([Total Sales], [Total Quantity], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Core Financials
+		lineageTag: d089d350-4ce8-53c2-acc6-767763ef4252
+
+	measure 'Avg Product Cost' = DIVIDE([Total Cost], [Total Quantity], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 01 Core Financials
+		lineageTag: a1ef064a-6e5c-5ba9-a848-a0eaf7c0ebad
+
+	measure 'Order Count' = DISTINCTCOUNT(fact_sales[order_number])
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 33eecab9-85ef-5320-bc8d-dfbca95ab4ed
+
+	measure AOV = DIVIDE([Total Sales], [Order Count], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 02 Orders & Customers
+		lineageTag: d36a1913-aa2c-5922-87da-a5ec5077626f
+
+	measure 'Items Per Order' = DIVIDE([Total Quantity], [Order Count], 0)
+		formatString: 0.00
+		displayFolder: 02 Orders & Customers
+		lineageTag: c84dd602-7f6c-5739-8301-86d2ef5ab371
+
+	measure 'Active Customers' = DISTINCTCOUNT(fact_sales[customer_key])
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: a3e6072d-3772-5d85-83d4-1fd47a8d0fb3
+
+	measure 'Total Customers' = COUNTROWS(dim_customers)
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 59ce5efe-c9d0-571a-b13a-263aa75e1479
+
+	measure 'Revenue Per Customer' = DIVIDE([Total Sales], [Active Customers], 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 1255d1bf-c2cb-50ba-b685-2931197036e9
+
+	measure 'Repeat Customers' = COUNTROWS(FILTER(VALUES(fact_sales[customer_key]), CALCULATE(DISTINCTCOUNT(fact_sales[order_number])) > 1))
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: a97996a9-a1d3-5013-b469-76541c27491c
+
+	measure 'Repeat Customer Rate %' = DIVIDE([Repeat Customers], [Active Customers], 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 173031c7-c70c-5f8c-947b-4136f924b66e
+
+	measure 'VIP Customers' = CALCULATE(DISTINCTCOUNT(report_customers[customer_key]), report_customers[customer_segment] = "VIP")
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: fedb69a6-4ecf-5060-b1a7-7f7db23141b3
+
+	measure 'VIP Customer Share %' = DIVIDE([VIP Customers], [Active Customers], 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: ee07c8a8-97c1-50e3-836b-50fd574226f3
+
+	measure 'VIP Sales' = CALCULATE([Total Sales], report_customers[customer_segment] = "VIP")
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: f77bd626-3720-5ce8-ac31-31ea7c1c181a
+
+	measure 'VIP Sales Share %' = DIVIDE([VIP Sales], [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 9ebee4f0-a457-57c2-97d2-1c05bc76e67b
+
+	measure 'Bikes Sales Share %' = DIVIDE(CALCULATE([Total Sales], dim_products[category] = "Bikes"), [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 267baf84-987f-553c-8ba6-80de0dd5fe90
+
+	measure 'High Performer Share %' = DIVIDE(CALCULATE([Total Sales], report_products[product_segment] = "High-Performers"), [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 2678c40a-bb4d-590d-8ebe-7804bac2cb9c
+
+	measure 'Active Products Sold' = DISTINCTCOUNT(fact_sales[product_key])
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 33f238fe-e501-5f1e-8428-c95d79fe93a3
+
+	measure 'Catalog Active Rate %' = DIVIDE([Active Products Sold], COUNTROWS(dim_products), 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 0c123c8b-551e-59f7-9144-bd9c9515e031
+
+	measure 'Avg Shipping Days' = AVERAGEX(FILTER(fact_sales, NOT(ISBLANK(fact_sales[order_date])) && NOT(ISBLANK(fact_sales[shipping_date]))), DATEDIFF(fact_sales[order_date], fact_sales[shipping_date], DAY))
+		formatString: 0.0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 4b3cc2e6-33cc-5a6f-aee9-ac312ecc194d
+
+	measure 'On-Time Delivery %' = DIVIDE(CALCULATE(COUNTROWS(fact_sales), NOT(ISBLANK(fact_sales[shipping_date])), NOT(ISBLANK(fact_sales[due_date])), fact_sales[shipping_date] <= fact_sales[due_date]), CALCULATE(COUNTROWS(fact_sales), NOT(ISBLANK(fact_sales[shipping_date])), NOT(ISBLANK(fact_sales[due_date]))), 0)
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 01e94631-cecf-5c4d-9f32-452b16238618
+
+	measure 'Top Market Sales' = MAXX(FILTER(VALUES(dim_customers[country]), dim_customers[country] <> "N/A"), [Total Sales])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 476b1b1a-b1a3-5bef-ac8f-5408c436433c
+
+	measure 'Top Market Label' = VAR t = TOPN(1, FILTER(VALUES(dim_customers[country]), dim_customers[country] <> "N/A"), [Total Sales], DESC) RETURN CONCATENATEX(t, dim_customers[country], ", ")
+		displayFolder: 02 Orders & Customers
+		lineageTag: c8275580-b4c9-56d8-8d4f-1a862b0709b3
+
+	measure 'RunnerUp Market Sales' = CALCULATE([Total Sales], dim_customers[country] = "Australia")
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 56ea0513-1d70-5d9d-a8c6-59bb2f472620
+
+	measure 'Best Margin Market %' = MAXX(FILTER(VALUES(dim_customers[country]), dim_customers[country] <> "N/A"), [Gross Margin %])
+		formatString: 0.0%
+		displayFolder: 02 Orders & Customers
+		lineageTag: 8221b99e-16da-5488-8ba8-08ca44ed323b
+
+	measure 'Customer Lifespan (mo)' = MAX(report_customers[lifespan])
+		formatString: 0
+		displayFolder: 02 Orders & Customers
+		lineageTag: a3885200-905d-549d-ad4d-972adafde99a
+
+	measure 'Customer Recency (mo)' = MAX(report_customers[recency])
+		formatString: 0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 84970134-d414-52c9-a5eb-072690517dd4
+
+	measure 'Customer Avg Order Value' = AVERAGE(report_customers[avg_order_value])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 7bb097b4-5a2e-57c1-aef1-fb8295c83ef5
+
+	measure 'Customer Total Orders' = SUM(report_customers[total_orders])
+		formatString: #,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: 31c6004e-99cd-5b5c-ad15-b642414f5d10
+
+	measure 'Customer Lifetime Sales' = SUM(report_customers[total_sales])
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 02 Orders & Customers
+		lineageTag: cd9c74c0-b11b-51b2-bf3e-cbd56e1bd99a
+
+	measure 'Total Sales PY' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(dim_date[Date]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03 Time Intelligence
+		lineageTag: a1319023-9fba-5557-aba3-4d89d1c2edc1
+
+	measure 'Sales YoY %' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR py = [Total Sales PY]
+			RETURN IF(yr IN {2012, 2013} && NOT(ISBLANK(py)) && py <> 0, DIVIDE([Total Sales] - py, py), BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence
+		lineageTag: d3430662-38b7-5a9e-925d-593cd2948a99
+
+	measure 'Gross Profit PY' = CALCULATE([Gross Profit], SAMEPERIODLASTYEAR(dim_date[Date]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03 Time Intelligence
+		lineageTag: d49e2044-2923-5f96-9628-8e40a3273552
+
+	measure 'Profit YoY %' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR py = [Gross Profit PY]
+			RETURN IF(yr IN {2012, 2013} && NOT(ISBLANK(py)) && py <> 0, DIVIDE([Gross Profit] - py, py), BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence
+		lineageTag: fccc0aee-fea6-55c8-bae0-2e086f791fea
+
+	measure 'Orders YoY %' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR py = CALCULATE([Order Count], SAMEPERIODLASTYEAR(dim_date[Date]))
+			RETURN IF(yr IN {2012, 2013} && NOT(ISBLANK(py)) && py <> 0, DIVIDE([Order Count] - py, py), BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence
+		lineageTag: eb8c2167-286f-585c-a6f8-d7ebf7e1404c
+
+	measure 'Sales YoY Subtitle' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR v = [Sales YoY %]
+			RETURN SWITCH(TRUE(),
+			    NOT(ISBLANK(v)) && v > 0, "▲ " & FORMAT(v, "+0.0%") & " vs " & (yr - 1),
+			    NOT(ISBLANK(v)) && v < 0, "▼ " & FORMAT(v, "0.0%") & " vs " & (yr - 1),
+			    yr = 2011, "Baseline full year (2010: 3 days)",
+			    yr = 2010, "Partial year (Dec 29-31 only)",
+			    yr = 2014, "Partial year (Jan 1-28 only)",
+			    "Full-year core: 2011-2013"
+			)
+		displayFolder: 03 Time Intelligence
+		lineageTag: fec158ee-d0e8-55d9-84c6-7b429aafbecb
+
+	measure 'Profit YoY Subtitle' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR v = [Profit YoY %]
+			RETURN SWITCH(TRUE(),
+			    NOT(ISBLANK(v)) && v > 0, "▲ " & FORMAT(v, "+0.0%") & " vs " & (yr - 1),
+			    NOT(ISBLANK(v)) && v < 0, "▼ " & FORMAT(v, "0.0%") & " vs " & (yr - 1),
+			    yr = 2011, "Baseline full year (Margin: " & FORMAT([Gross Margin %], "0.0%") & ")",
+			    yr = 2010, "Partial year (Dec 29-31 only)",
+			    yr = 2014, "Partial year (Jan 1-28 only)",
+			    "Margin: " & FORMAT([Gross Margin %], "0.0%") & " overall"
+			)
+		displayFolder: 03 Time Intelligence
+		lineageTag: 84f40c3e-b330-55d3-85df-c7d59ee8c525
+
+	measure 'Cost YoY Subtitle' = "Cost Ratio: " & FORMAT([Cost Ratio %], "0.0%") & " of Sales"
+		displayFolder: 03 Time Intelligence
+		lineageTag: e1f69741-9d5e-5795-92b7-3f4482d8568a
+
+	measure 'Orders YoY Subtitle' =
+			VAR yr = SELECTEDVALUE(dim_date[Year])
+			VAR v = [Orders YoY %]
+			RETURN SWITCH(TRUE(),
+			    NOT(ISBLANK(v)) && v > 0, "▲ " & FORMAT(v, "+0.0%") & " vs " & (yr - 1),
+			    NOT(ISBLANK(v)) && v < 0, "▼ " & FORMAT(v, "0.0%") & " vs " & (yr - 1),
+			    yr = 2011, "Baseline full year (100% On-Time)",
+			    yr = 2010, "Partial year (Dec 29-31 only)",
+			    yr = 2014, "Partial year (Jan 1-28 only)",
+			    "On-Time Rate: " & FORMAT([On-Time Delivery %], "0.0%")
+			)
+		displayFolder: 03 Time Intelligence
+		lineageTag: baad3cbd-78a8-50d7-af05-ba7b422b5dac
+
+	measure 'AOV Subtitle' = "Items / Order: " & FORMAT([Items Per Order], "0.00")
+		displayFolder: 03 Time Intelligence
+		lineageTag: 70e5c13b-ef9c-5ca2-80f0-ec868ea17d5b
+
+	measure 'Peak Year Subtitle' = "▲ " & FORMAT([Peak Year 2013 Growth %], "+0.0%") & " vs 2012 (Best Year)"
+		displayFolder: 03 Time Intelligence
+		lineageTag: 6918534e-b307-5986-919d-5c71084d1ea1
+
+	measure 'Shipping SLA Subtitle' = "Avg 7.0d vs 12.0d due window"
+		displayFolder: 03 Time Intelligence
+		lineageTag: e410df6c-5ac9-5076-a5ac-2bbba11ab322
+
+	measure 'Sales YoY Color' = VAR v = [Sales YoY %] RETURN IF(ISBLANK(v), "#5A6B65", IF(v > 0, "#0F8A65", "#D64545"))
+		displayFolder: 03 Time Intelligence
+		lineageTag: 2c8f8b89-24a0-5232-8428-cdca51592b30
+
+	measure 'Profit YoY Color' = VAR v = [Profit YoY %] RETURN IF(ISBLANK(v), "#5A6B65", IF(v > 0, "#0F8A65", "#D64545"))
+		displayFolder: 03 Time Intelligence
+		lineageTag: 2bb9fb5c-f335-5055-bb91-dc2d2fd6f66a
+
+	measure 'Orders YoY Color' = VAR v = [Orders YoY %] RETURN IF(ISBLANK(v), "#5A6B65", IF(v > 0, "#0F8A65", "#D64545"))
+		displayFolder: 03 Time Intelligence
+		lineageTag: 2d7c67ac-84bb-512a-ac81-3906f0be2c64
+
+	measure 'Peak Year Color' = "#0F8A65"
+		displayFolder: 03 Time Intelligence
+		lineageTag: 194c8028-569f-5e60-8081-64d61c9b324e
+
+	measure 'Running Total Sales' = CALCULATE([Total Sales], FILTER(ALLSELECTED(dim_date[Date]), dim_date[Date] <= MAX(dim_date[Date])))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03 Time Intelligence
+		lineageTag: 8e480086-5eca-594d-b0e6-9576192db4cc
+
+	measure '3M Rolling Avg Sales' = IF(ISBLANK([Total Sales]), BLANK(), CALCULATE(AVERAGEX(VALUES(dim_date[YearMonth]), [Total Sales]), DATESINPERIOD(dim_date[Date], MAX(dim_date[Date]), -3, MONTH)))
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03 Time Intelligence
+		lineageTag: 17dcdff6-271a-59cc-a9a5-66edb9a4ce81
+
+	measure 'Peak Year 2013 Sales' = CALCULATE([Total Sales], dim_date[Year] = 2013)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 03 Time Intelligence
+		lineageTag: 532d49f6-f0bc-59de-bd20-449c02e0ce20
+
+	measure 'Peak Year 2013 Growth %' = VAR s13 = CALCULATE([Total Sales], dim_date[Year] = 2013) VAR s12 = CALCULATE([Total Sales], dim_date[Year] = 2012) RETURN DIVIDE(s13 - s12, s12, 0)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03 Time Intelligence
+		lineageTag: 045a1e47-f459-572f-83b8-3deeb2481ef2
+
+	measure 'Sales Share %' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALLSELECTED(dim_products)), 0)
+		formatString: 0.0%
+		displayFolder: 04 Margin & Status
+		lineageTag: 049939e6-47e1-551e-b180-9841965df4d3
+
+	measure 'Profit Share %' = DIVIDE([Gross Profit], CALCULATE([Gross Profit], ALLSELECTED(dim_products)), 0)
+		formatString: 0.0%
+		displayFolder: 04 Margin & Status
+		lineageTag: 7d93a67f-0437-57e0-b108-4d452e906090
+
+	measure 'Margin Color Hex' = IF([Gross Margin %] >= 0.42, "#14C393", IF([Gross Margin %] >= 0.38, "#0E3A2F", "#D64545"))
+		displayFolder: 04 Margin & Status
+		lineageTag: 69416726-1d03-5de1-98f3-3356a18a52e0
+
+	measure 'Market Target Status' = IF([Total Sales] >= 2500000, "Meets $2.5M Target", "Below $2.5M Target")
+		displayFolder: 04 Margin & Status
+		lineageTag: 8f2c5a75-59cb-5547-a569-1d421b55d592
+
+	measure 'Margin Target Status' = IF([Gross Margin %] >= 0.38, "Meets 38% Target", "Below 38% Target")
+		displayFolder: 04 Margin & Status
+		lineageTag: 615ea7b6-bed2-53ab-80eb-975519d77a0a
+
+	measure 'Margin Formatted' = FORMAT([Gross Margin %], "+0.00%;-0.00%")
+		displayFolder: 04 Margin & Status
+		lineageTag: 77055bde-c6d1-5978-af5d-c24e7704ad47
+
+	column MeasureKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b8ccf788-9a54-5266-a585-5b0fb78c58c2
+		summarizeBy: none
+		sourceColumn: MeasureKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [MeasureKey = Int64.Type], {})
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

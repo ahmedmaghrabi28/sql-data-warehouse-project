@@ -1,0 +1,203 @@
+table report_customers
+	lineageTag: 87d97d39-52cc-5c6e-98dc-747d963c3e79
+
+	column customer_key
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 8cab818d-e6fc-5e27-8273-0318ff997108
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_number
+		dataType: string
+		lineageTag: c1e99dbe-80e4-54e9-a1d5-a694aa56f35a
+		summarizeBy: none
+		sourceColumn: customer_number
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 9e0d43ac-fcd7-51e4-8883-66b31caa9482
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 2aca034f-95e7-5a41-846a-4bd83037ec1c
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: a8ca26c1-832a-5dbf-9c69-940696519858
+		summarizeBy: sum
+		sourceColumn: age
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_group
+		dataType: string
+		lineageTag: 607b08ae-8ea8-5c83-a96b-22b280f69ec5
+		summarizeBy: none
+		sourceColumn: age_group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: 59c60162-68fa-51f7-a16c-8388fd99ebfb
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4eb3caac-df25-5bd0-8df2-117b0968dc50
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		variation Variation
+			isDefault
+			relationship: 2b135961-dd13-416e-90dc-769d1824554b
+			defaultHierarchy: LocalDateTable_c8fb1e94-a0e2-4086-b8f6-3db060b763f3.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column recency
+		dataType: int64
+		formatString: 0
+		lineageTag: daad0d58-6182-5741-80a8-519b966ce185
+		summarizeBy: sum
+		sourceColumn: recency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: f5dfa918-23dc-5a2e-b3a7-bc616757392e
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_sales
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 5eaab5fa-840e-59a9-ac9f-b453b50324d2
+		summarizeBy: sum
+		sourceColumn: total_sales
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 23ff9e08-e8a4-5c54-98a9-030c6d560d3e
+		summarizeBy: sum
+		sourceColumn: total_quantity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_products
+		dataType: int64
+		formatString: #,0
+		lineageTag: 51657fa9-584a-5683-8508-3f4f18e28c3d
+		summarizeBy: sum
+		sourceColumn: total_products
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifespan
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fa61eab-47ed-5cc0-bd2b-a66d8c2cec7d
+		summarizeBy: sum
+		sourceColumn: lifespan
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_order_value
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 4eff534f-31b0-5cf5-83d3-4cc4714b48d2
+		summarizeBy: sum
+		sourceColumn: avg_order_value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_monthly_spend
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 922af37d-6068-550d-8a5f-027f54dda734
+		summarizeBy: sum
+		sourceColumn: avg_monthly_spend
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition report_customers = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("AHMED\SQLEXPRESS", "DataWarehouse"),
+				    gold_report_customers = Source{[Schema="gold",Item="report_customers"]}[Data],
+				    gold_dim_customers = Source{[Schema="gold",Item="dim_customers"]}[Data],
+				    DimCustCountry = Table.SelectColumns(gold_dim_customers, {"customer_key", "country"}),
+				    Merged = Table.NestedJoin(gold_report_customers, {"customer_key"}, DimCustCountry, {"customer_key"}, "dc", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Merged, "dc", {"country"}, {"country"}),
+				    Typed = Table.TransformColumnTypes(Expanded, {{"customer_key", Int64.Type}, {"country", type text}, {"last_order_date", type date}, {"age", Int64.Type}, {"recency", Int64.Type}, {"total_orders", Int64.Type}, {"total_sales", Int64.Type}, {"total_quantity", Int64.Type}, {"total_products", Int64.Type}, {"lifespan", Int64.Type}, {"avg_order_value", Int64.Type}, {"avg_monthly_spend", Int64.Type}})
+				in
+				    Typed
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

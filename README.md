@@ -45,7 +45,22 @@ Develop SQL-based analytics to deliver detailed insights into:
 - **Sales Trends**
 These insights empower stakeholders with key business metrics, enabling strategic decision-making.
 
-  ##  Repository Structure
+---
+## Power BI Dashboard
+
+An interactive 5-page **Power BI Project (`.pbip`, TMDL + PBIR)** connected in **Import Mode** to the SQL Server `gold` layer (`fact_sales`, `dim_customers`, `dim_products`, `report_customers`, `report_products`), with both **Desktop (`1280×720`)** and **Mobile (`324px`)** layouts.
+
+### Executive Performance
+![Executive Performance](./powerbi/screenshots/01_executive_performance.png)
+
+### Insights Summary
+![Insights Summary](./powerbi/screenshots/05_insights_summary.png)
+
+> See all 5 dashboard pages (`Product Performance`, `Customer Analytics`, `Regional & Time Analysis`) and full setup/refresh instructions in **[powerbi/README.md](./powerbi/README.md)**.
+
+---
+
+## Repository Structure
 ```
 data-warehouse-project/
 │
@@ -58,6 +73,13 @@ data-warehouse-project/
 |   ├── data_integration_model.drawio   # Draw.io file shows the data integrationmodel 
 │   ├── data_models.drawio              # Draw.io file for data models (star schema)
 │   ├── naming-conventions.md           # Consistent naming guidelines for tables, columns, and files
+│
+├── powerbi/                            # Power BI Project (.pbip), TMDL model, PBIR report & screenshots
+│   ├── DataWarehouse_Dashboard.pbip    # Power BI Project entry point
+│   ├── DataWarehouse_Dashboard.SemanticModel/
+│   ├── DataWarehouse_Dashboard.Report/
+│   ├── screenshots/                    # Dashboard page previews
+│   └── README.md                       # Power BI setup and usage guide
 │
 ├── scripts/                            # SQL scripts for ELT and transformations
 │   ├── bronze/                         # Scripts for extracting and loading raw data

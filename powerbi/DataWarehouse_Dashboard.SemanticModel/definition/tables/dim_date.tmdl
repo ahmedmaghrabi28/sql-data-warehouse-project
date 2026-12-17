@@ -1,0 +1,161 @@
+table dim_date
+	lineageTag: a0d2435b-ea8d-5fb1-8280-7e0b4ca3cbcf
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: c0a71f9c-8fad-5f0f-9fd1-725dc76854e9
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 04d86ee2-5484-5c24-a674-9f880ad70132
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3e0caa91-0035-5143-8ab9-26f50b9b2c04
+		summarizeBy: none
+		sourceColumn: QuarterNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 5fc03ff5-0846-5b90-8e13-84b59235ece8
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarterSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2df11756-5f95-52ff-a667-a4d28849ed0c
+		summarizeBy: none
+		sourceColumn: YearQuarterSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter
+		dataType: string
+		lineageTag: 4b952fea-235e-5c83-9d4e-b3984cf43e91
+		summarizeBy: none
+		sourceColumn: YearQuarter
+		sortByColumn: YearQuarterSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17475b9a-0b63-5525-9ecf-3522f6992e6c
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 3acf8a6b-a7e7-5784-9e89-6aef04368957
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthShort
+		dataType: string
+		lineageTag: b6e1b382-b2b2-5d69-9ec9-efb13db24037
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c9785c1-6285-5b7b-be46-84bb8ddc39b3
+		summarizeBy: none
+		sourceColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: string
+		lineageTag: 105ebfb5-df5b-5b13-a0d3-b269278b6820
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodType
+		dataType: string
+		lineageTag: 0687a8bc-7535-59ab-9480-d3b7e9527bcd
+		summarizeBy: none
+		sourceColumn: PeriodType
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 85f28ea5-b3de-54f7-8a3f-473e1f0a4d7b
+
+		level Year
+			lineageTag: e4922f86-1fe1-5c83-aac6-e23446523c0e
+			column: Year
+
+		level Quarter
+			lineageTag: 58a8b9e1-27ec-50f2-97e3-c42179be3601
+			column: Quarter
+
+		level Month
+			lineageTag: 4f4e03dd-3f45-5f16-afb8-e6bdda26f68f
+			column: MonthShort
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2010, 1, 1),
+				    EndDate = #date(2014, 12, 31),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    BaseTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				    TypedDate = Table.TransformColumnTypes(BaseTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQuarterNo = Table.AddColumn(AddYear, "QuarterNo", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddQuarterNo, "Quarter", each "Q" & Text.From([QuarterNo]), type text),
+				    AddYQSort = Table.AddColumn(AddQuarter, "YearQuarterSort", each [Year] * 10 + [QuarterNo], Int64.Type),
+				    AddYQ = Table.AddColumn(AddYQSort, "YearQuarter", each Text.From([Year]) & " Q" & Text.From([QuarterNo]), type text),
+				    AddMonthNo = Table.AddColumn(AddYQ, "MonthNo", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNo, "MonthName", each Date.MonthName([Date], "en-US"), type text),
+				    AddMonthShort = Table.AddColumn(AddMonthName, "MonthShort", each Text.Start(Date.MonthName([Date], "en-US"), 3), type text),
+				    AddYMSort = Table.AddColumn(AddMonthShort, "YearMonthSort", each [Year] * 100 + [MonthNo], Int64.Type),
+				    AddYM = Table.AddColumn(AddYMSort, "YearMonth", each Text.From([Year]) & "-" & Text.PadStart(Text.From([MonthNo]), 2, "0"), type text),
+				    AddPeriodType = Table.AddColumn(AddYM, "PeriodType", each if [Year] >= 2011 and [Year] <= 2013 then "Full Year" else "Partial Year", type text)
+				in
+				    AddPeriodType
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
