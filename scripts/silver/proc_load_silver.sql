@@ -3,7 +3,7 @@
 Stored Procedure: Load Silver Layer (Bronze -> Silver)
 ===============================================================================
 Script Purpose:
-    This stored procedure performs the ETL (Extract, Transform, Load) process to 
+    This stored procedure performs the ELT (Extract, Load, Transform) process to 
     populate the 'silver' schema tables from the 'bronze' schema.
 	Actions Performed:
 		- Truncates Silver tables.
@@ -213,7 +213,7 @@ BEGIN
 			cat,
 			subcat,
 			maintenance
-		FROM bronze.erp_px_cat_giv2;
+		FROM bronze.erp_px_cat_g1v2;
 		SET @end_time = GETDATE();
 		PRINT'>>Load Duration:'+ CAST(DATEDIFF(second,@start_time,@end_time) AS NVARCHAR) + ' seconds';
 		PRINT '---------------';
